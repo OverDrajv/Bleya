@@ -1,1 +1,3 @@
-<Solution />
+<Solution>
+  <Project Path="services/Identity/Identity.csproj" />
+</Solution>
