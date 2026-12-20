@@ -1,9 +1,25 @@
+using Identity.Repositories;
+using Identity.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+//builder.Services.AddControllersWithViews();
+builder.Services.AddControllers();
 
+builder.Services.AddOpenApi();
+builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton<UserRepository>();
+builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddIdentityServices(builder.Configuration);
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -20,10 +36,12 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+//app.MapControllerRoute(
+  //  name: "default",
+    //pattern: "{controller=Home}/{action=Index}/{id?}")
+    //.WithStaticAssets();
 
+app.UseHttpsRedirection();
+app.MapControllers();
 
 app.Run();
