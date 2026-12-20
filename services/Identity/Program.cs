@@ -1,4 +1,3 @@
-using Identity.Repositories;
 using Identity.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,7 +8,6 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddIdentityServices(builder.Configuration);
 var app = builder.Build();

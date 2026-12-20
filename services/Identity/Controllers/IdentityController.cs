@@ -34,7 +34,7 @@ public class IdentityController : ControllerBase
     public async Task<IActionResult> RegisterUser([FromBody] RegisterDTO newUser)
     {
         Console.WriteLine($"Primljen je novi korisnik: {newUser.FirstName} {newUser.LastName} koja je smrdljiva pedercina");
-        var res = _service.RegisterAsync(newUser);
+        var res = await _service.RegisterAsync(newUser);
         if (res == null)
         {
             Console.WriteLine("Kako si ovo uspeo da sjebes, mentolu.");

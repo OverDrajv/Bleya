@@ -1,5 +1,4 @@
 using Identity.Entities;
-using Identity.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Identity.DTOs;
 
@@ -8,12 +7,10 @@ namespace Identity.Services;
 public class IdentityService : IIdentityService
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly UserRepository _userRepository; //posle ce biti Interface tj IUserRepository
     
-    public IdentityService(UserManager<ApplicationUser> userManager,  UserRepository userRepository)
+    public IdentityService(UserManager<ApplicationUser> userManager)
     {
         _userManager = userManager;
-        _userRepository =  userRepository;
     }
 
     public async Task<AuthResponseDTO> RegisterAsync(RegisterDTO dto)
@@ -21,34 +18,40 @@ public class IdentityService : IIdentityService
         ApplicationUser newUser = new ApplicationUser();
         newUser.UserName = dto.Username;
         newUser.Email = dto.Email;
-        newUser.Id = Guid.NewGuid().ToString();
-        newUser.PasswordHash = _userManager.PasswordHasher.HashPassword(newUser, dto.Password);
+        newUser.Id = Guid.NewGuid().ToString(); //ne moramo da hesiramo sami, createAsync radi to za nas
         
-        _userRepository.Add(newUser);
+        var result = await _userManager.CreateAsync(newUser, dto.Password);
+        if (!result.Succeeded) //znaci - password mora da ima >=8 karaktera, mala i velika slova, brojeve......
+        {
+            foreach (var e in result.Errors)
+                Console.WriteLine($"{e.Code}: {e.Description}");
+        }
+        
+        
         AuthResponseDTO response = new AuthResponseDTO();
         response.UserId = newUser.Id;
-        response.Username = newUser.UserName;
+        response.Username = newUser.UserName!;
         //TODO - token
         return response;
     }
 
     public async Task<AuthResponseDTO> LoginAsync(LoginDTO dto)
     {
-        var user = _userRepository.GetByUsername(dto.Username);
+        //var user = _userRepository.GetByUsername(dto.Username);
+        var user = await _userManager.FindByNameAsync(dto.Username);
         if (user == null)
         {
+            Console.WriteLine("Ne mozemo da nadjemo usera.");
             return null;
         }
 
-        var result = _userManager.PasswordHasher.VerifyHashedPassword(user, user.PasswordHash!, dto.Password);
-
-        if (result == PasswordVerificationResult.Failed)
+        var result = await _userManager.CheckPasswordAsync(user, dto.Password);
+        if (!result)
         {
+            Console.WriteLine("Neispravna lozinka.");
             return null;
         }
-        AuthResponseDTO response = new AuthResponseDTO();
-        response.UserId = user.Id;
-        response.Username = user.UserName!;
-        return response;
-    }
+
+        return new AuthResponseDTO{UserId = user.Id,Username =  user.UserName!};
+}
 }
