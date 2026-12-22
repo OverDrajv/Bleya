@@ -1,16 +1,24 @@
+using System.Security.Claims;
+using System.Text;
 using Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 using Identity.DTOs;
+using Identity.Options;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Identity.Services;
 
 public class IdentityService : IIdentityService
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly JwtOptions _jwt;
     
-    public IdentityService(UserManager<ApplicationUser> userManager)
+    public IdentityService(UserManager<ApplicationUser> userManager,  IOptions<JwtOptions> jwt)
     {
         _userManager = userManager;
+        _jwt = jwt.Value;
     }
 
     public async Task<AuthResponseDTO> RegisterAsync(RegisterDTO dto)
@@ -28,11 +36,7 @@ public class IdentityService : IIdentityService
         }
         
         
-        AuthResponseDTO response = new AuthResponseDTO();
-        response.UserId = newUser.Id;
-        response.Username = newUser.UserName!;
-        //TODO - token
-        return response;
+        return BuildAuthResponse(newUser);
     }
 
     public async Task<AuthResponseDTO> LoginAsync(LoginDTO dto)
@@ -44,14 +48,46 @@ public class IdentityService : IIdentityService
             Console.WriteLine("Ne mozemo da nadjemo usera.");
             return null;
         }
-
+        
         var result = await _userManager.CheckPasswordAsync(user, dto.Password);
         if (!result)
         {
             Console.WriteLine("Neispravna lozinka.");
             return null;
         }
+        
+        return BuildAuthResponse(user);
+    }
+    private (string Token, DateTime ExpiresAt) CreateAccessToken(ApplicationUser user)
+    {
+        var expiresAt = DateTime.UtcNow.AddMinutes(_jwt.ExpiresMinutes);
 
-        return new AuthResponseDTO{UserId = user.Id,Username =  user.UserName!};
-}
+        var descriptor = new SecurityTokenDescriptor
+        {
+            Issuer = _jwt.Issuer,
+            Audience = _jwt.Audience,
+            Expires = expiresAt,
+            Subject = new ClaimsIdentity(
+            [
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
+                new Claim(JwtRegisteredClaimNames.UniqueName, user.UserName!)
+            ]),
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key)),
+                SecurityAlgorithms.HmacSha256)
+        };
+
+        return (new JsonWebTokenHandler().CreateToken(descriptor), expiresAt);
+    }
+    private AuthResponseDTO BuildAuthResponse(ApplicationUser user)
+    {
+        var (token, expiresAt) = CreateAccessToken(user);
+        return new AuthResponseDTO
+        {
+            UserId = user.Id,
+            Username = user.UserName!,
+            AccessToken = token,
+            ExpiresAt = expiresAt
+        };
+    }
 }

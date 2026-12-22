@@ -1,5 +1,6 @@
 using Identity.Data;
 using Identity.Entities;
+using Identity.Options;
 using Identity.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,7 @@ public static class IdentityExtensions
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<IIdentityService, IdentityService>();
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         return services;
     }
     
