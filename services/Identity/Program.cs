@@ -10,6 +10,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddIdentityServices(builder.Configuration);
+builder.Services.ConfigureGrpcServices(builder.Configuration);
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

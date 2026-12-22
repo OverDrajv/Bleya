@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option csharp_namespace = "Bleya.Contracts.Users";
+
+package users;
+
+service UsersGrpc {
+  rpc CreateUserProfile (CreateUserProfileRequest)
+      returns (CreateUserProfileResponse);
+}
+
+message CreateUserProfileRequest {
+  string user_id = 1;
+  string display_name = 2;
+}
+
+message CreateUserProfileResponse {
+  string user_id = 1;
+}
