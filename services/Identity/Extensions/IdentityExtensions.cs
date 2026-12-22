@@ -2,6 +2,8 @@ using Identity.Data;
 using Identity.Entities;
 using Identity.Services;
 using Microsoft.EntityFrameworkCore;
+using Bleya.Contracts.Users;
+using Identity.GrpcServices;
 
 public static class IdentityExtensions
 {
@@ -19,6 +21,21 @@ public static class IdentityExtensions
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<IIdentityService, IdentityService>();
+        return services;
+    }
+    
+    public static IServiceCollection ConfigureGrpcServices(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddGrpcClient<UsersGrpc.UsersGrpcClient>(options =>
+        {
+            options.Address = new Uri(
+                configuration["GrpcSettings:UsersUrl"]!);
+        });
+
+        services.AddScoped<IUsersGrpcService, UsersGrpcService>();
+
         return services;
     }
     

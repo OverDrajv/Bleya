@@ -1,9 +1,11 @@
 using Users.Extensions;
+using Users.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddGrpc();
 
 builder.Services.ConfigurePersistence(builder.Configuration);
 
@@ -14,8 +16,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapGrpcService<UsersGrpcService>();
 
 app.Run();

@@ -1,20 +1,30 @@
 using Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 using Identity.DTOs;
+using Identity.GrpcServices;
 
 namespace Identity.Services;
 
 public class IdentityService : IIdentityService
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUsersGrpcService _usersGrpcService;
     
-    public IdentityService(UserManager<ApplicationUser> userManager)
+    public IdentityService(UserManager<ApplicationUser> userManager,
+        IUsersGrpcService usersGrpcService)
     {
         _userManager = userManager;
+        _usersGrpcService = usersGrpcService;
     }
 
     public async Task<AuthResponseDTO> RegisterAsync(RegisterDTO dto)
     {
+        if (string.IsNullOrWhiteSpace(dto.Username) ||
+            dto.Username.Length > 100)
+        {
+            return null;
+        }
+        
         ApplicationUser newUser = new ApplicationUser();
         newUser.UserName = dto.Username;
         newUser.Email = dto.Email;
@@ -25,8 +35,14 @@ public class IdentityService : IIdentityService
         {
             foreach (var e in result.Errors)
                 Console.WriteLine($"{e.Code}: {e.Description}");
+
+            return null;
         }
         
+        await _usersGrpcService.CreateUserProfileAsync(
+            newUser.Id,
+            newUser.UserName!
+        );
         
         AuthResponseDTO response = new AuthResponseDTO();
         response.UserId = newUser.Id;

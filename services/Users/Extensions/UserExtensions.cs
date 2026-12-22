@@ -12,6 +12,7 @@ public static class UsersExtensions
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(
                 configuration.GetConnectionString("UsersDb")));
+        
 
         return services;
     }
