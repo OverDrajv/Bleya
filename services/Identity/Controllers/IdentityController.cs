@@ -1,11 +1,10 @@
+using System.Linq.Expressions;
 using Identity.DTOs;
 using Identity.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Grpc.Core;
 namespace Identity.Controllers;
-
-//TODO obrada grpc gresaka
 
 
 [ApiController]
@@ -21,29 +20,32 @@ public class IdentityController : ControllerBase
     
 
     [HttpPost("login")]
-    public async Task<IActionResult> Test([FromBody] LoginDTO userDto)
+    public async Task<IActionResult> LoginUser([FromBody] LoginDTO userDto)
     {
-        Console.WriteLine($"Primljen username: {userDto.Username}");
+        var res = await _service.LoginAsync(userDto);
 
-        var res = await  _service.LoginAsync(userDto);
-        if (res == null)
+        return res.Status switch
         {
-            Console.WriteLine("Los username ili password.");
-            return Unauthorized("Los username ili password.");
-        }
-        Console.WriteLine($"Uspesan login za korisnika: {res.Username}");
-        return Ok("Uspesan login za korisnika: " + res.Username);
+            LoginStatus.Success => Ok(res.Response),
+            LoginStatus.InvalidCredentials => Unauthorized(res.Errors),
+            LoginStatus.Unavailable => StatusCode(503, res.Errors),
+            LoginStatus.Failed => StatusCode(500, res.Errors),
+            _ => StatusCode(500)
+        };
     }
     [HttpPost("register")]
     public async Task<IActionResult> RegisterUser([FromBody] RegisterDTO newUser)
     {
-        Console.WriteLine($"Primljen je novi korisnik: {newUser.FirstName} {newUser.LastName} koja je smrdljiva pedercina");
         var res = await _service.RegisterAsync(newUser);
-        if (res == null)
+
+        return res.Status switch
         {
-            Console.WriteLine("Kako si ovo uspeo da sjebes, mentolu.");
-            return Unauthorized();
-        }
-        return Ok("Sve je ok, kurvo.");
+            RegisterStatus.Created => StatusCode(201, res.Response),
+            RegisterStatus.Conflict => Conflict(res.Errors),
+            RegisterStatus.Invalid => BadRequest(res.Errors),
+            RegisterStatus.Unavailable => StatusCode(503, res.Errors),
+            RegisterStatus.Failed => StatusCode(500, res.Errors),
+            _ => StatusCode(500)
+        };
     }
 }

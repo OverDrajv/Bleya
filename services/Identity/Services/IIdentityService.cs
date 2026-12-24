@@ -2,6 +2,6 @@ namespace Identity.Services;
 using Identity.DTOs;
 public interface IIdentityService
 {
-    Task<AuthResponseDTO?> RegisterAsync(RegisterDTO dto);
-    Task<AuthResponseDTO> LoginAsync(LoginDTO dto);
+    Task<RegisterResult> RegisterAsync(RegisterDTO dto);
+    Task<LoginResult> LoginAsync(LoginDTO dto);
 }

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text;
+using Grpc.Core;
 using Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 using Identity.DTOs;
@@ -26,14 +27,8 @@ public class IdentityService : IIdentityService
         _usersGrpcService = usersGrpcService;
     }
 
-    public async Task<AuthResponseDTO> RegisterAsync(RegisterDTO dto)
+    public async Task<RegisterResult> RegisterAsync(RegisterDTO dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.Username) ||
-            dto.Username.Length > 100)
-        {
-            return null;
-        }
-        
         ApplicationUser newUser = new ApplicationUser();
         newUser.UserName = dto.Username;
         newUser.Email = dto.Email;
@@ -42,38 +37,71 @@ public class IdentityService : IIdentityService
         var result = await _userManager.CreateAsync(newUser, dto.Password);
         if (!result.Succeeded) //znaci - password mora da ima >=8 karaktera, mala i velika slova, brojeve......
         {
-            foreach (var e in result.Errors)
-                Console.WriteLine($"{e.Code}: {e.Description}");
+            var errors = result.Errors
+                .Select(e => e.Description)
+                .ToList();
+            
+            bool hasConflict = result.Errors.Any(e =>
+                e.Code == "DuplicateUserName" ||
+                e.Code == "DuplicateEmail");
 
-            return null;
+            return new RegisterResult(
+                hasConflict ? RegisterStatus.Conflict : RegisterStatus.Invalid, 
+                Errors: errors);
         }
-        
-        await _usersGrpcService.CreateUserProfileAsync(
-            newUser.Id,
-            newUser.UserName!
-        );
-        
-        return BuildAuthResponse(newUser);
+
+        try
+        {
+            await _usersGrpcService.CreateUserProfileAsync(
+                newUser.Id,
+                newUser.UserName!
+            );
+
+            AuthResponseDTO responseDto = BuildAuthResponse(newUser);
+            return new RegisterResult(RegisterStatus.Created, responseDto);
+        }
+        catch (RpcException ex)
+        {
+            Console.WriteLine($"gRPC error:  {ex.StatusCode}");
+            if (ex.StatusCode == Grpc.Core.StatusCode.Unavailable ||
+                ex.StatusCode == Grpc.Core.StatusCode.DeadlineExceeded)
+            {
+                //return StatusCode(503, "Users service unavailable.");
+                return new RegisterResult(RegisterStatus.Unavailable, Errors: new[] { "user_service_unavailable"});
+            }
+
+            //return StatusCode(502, "User profile creation failed.");
+            return new RegisterResult(RegisterStatus.Unavailable, Errors: new[] { "profile_creation_failed" });
+        }
     }
 
-    public async Task<AuthResponseDTO> LoginAsync(LoginDTO dto)
+    public async Task<LoginResult> LoginAsync(LoginDTO dto)
     {
-        //var user = _userRepository.GetByUsername(dto.Username);
         var user = await _userManager.FindByNameAsync(dto.Username);
+        var email = await _userManager.FindByEmailAsync(dto.Username);
+        if (user == null && email == null)
+        {
+            return new LoginResult(
+                LoginStatus.InvalidCredentials,
+                Errors: new[] { "Invalid username or password." }
+            );
+        }
+
         if (user == null)
         {
-            Console.WriteLine("Ne mozemo da nadjemo usera.");
-            return null;
+            user = email;
         }
-        
-        var result = await _userManager.CheckPasswordAsync(user, dto.Password);
+
+        var result = await _userManager.CheckPasswordAsync(user!, dto.Password);
         if (!result)
         {
-            Console.WriteLine("Neispravna lozinka.");
-            return null;
+            return new LoginResult(
+                LoginStatus.InvalidCredentials,
+                Errors: new[] { "Invalid username or password." }
+            );
         }
-        
-        return BuildAuthResponse(user);
+        AuthResponseDTO responseDto = BuildAuthResponse(user);
+        return new LoginResult(LoginStatus.Success, responseDto);
     }
     private (string Token, DateTime ExpiresAt) CreateAccessToken(ApplicationUser user)
     {
