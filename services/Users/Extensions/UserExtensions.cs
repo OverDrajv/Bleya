@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Users.Data;
+using Users.Services;
 
 namespace Users.Extensions;
 
@@ -13,7 +14,8 @@ public static class UsersExtensions
             options.UseNpgsql(
                 configuration.GetConnectionString("UsersDb")));
         
-
+        services.AddScoped<IUserProfileService, UserProfileService>();
+        
         return services;
     }
 }
