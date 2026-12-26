@@ -12,12 +12,14 @@ public class UsersGrpcService : IUsersGrpcService
     }
 
     public async Task CreateUserProfileAsync(
-        string userId, string displayName)
+        string userId, string displayName,  string firstName, string lastName)
     {
         var request = new CreateUserProfileRequest
         {
             UserId = userId,
-            DisplayName = displayName
+            DisplayName = displayName,
+            FirstName = firstName,
+            LastName = lastName
         };
 
         await _client.CreateUserProfileAsync(

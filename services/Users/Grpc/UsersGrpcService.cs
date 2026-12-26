@@ -22,7 +22,11 @@ public class UsersGrpcService : UsersGrpc.UsersGrpcBase
     {
         if (string.IsNullOrWhiteSpace(request.UserId) ||
             string.IsNullOrWhiteSpace(request.DisplayName) ||
-            request.DisplayName.Length > 100)
+            request.DisplayName.Length > 100 ||
+            string.IsNullOrWhiteSpace(request.FirstName) ||
+            request.FirstName.Length > 100 ||
+            string.IsNullOrWhiteSpace(request.LastName) ||
+            request.LastName.Length > 100)
         {
             throw new RpcException(
                 new Status(StatusCode.InvalidArgument, "Invalid profile data"));
@@ -43,6 +47,8 @@ public class UsersGrpcService : UsersGrpc.UsersGrpcBase
         var userProfile = new UserProfile
         {
             Id = request.UserId,
+            FirstName = request.FirstName.Trim(),
+            LastName = request.LastName.Trim(),
             DisplayName = request.DisplayName,
             CreatedAt = DateTime.UtcNow
         };

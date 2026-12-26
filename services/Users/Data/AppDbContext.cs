@@ -22,6 +22,12 @@ public class AppDbContext : DbContext
 
             entity.Property(u => u.Id)
                 .ValueGeneratedNever();
+            
+            entity.Property(u => u.FirstName)
+                .HasMaxLength(100);
+
+            entity.Property(u => u.LastName)
+                .HasMaxLength(100);
 
             entity.Property(u => u.DisplayName)
                 .IsRequired()

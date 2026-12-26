@@ -54,7 +54,9 @@ public class IdentityService : IIdentityService
         {
             await _usersGrpcService.CreateUserProfileAsync(
                 newUser.Id,
-                newUser.UserName!
+                newUser.UserName!,
+                dto.FirstName.Trim(),
+                dto.LastName.Trim()
             );
 
             AuthResponseDTO responseDto = BuildAuthResponse(newUser);
