@@ -7,6 +7,9 @@ package identity;
 service IdentityGrpc {
   rpc GetAccountInfo (GetAccountInfoRequest)
       returns (GetAccountInfoResponse);
+
+  rpc UpdateUsername (UpdateUsernameRequest)
+      returns (GetAccountInfoResponse);
 }
 
 message GetAccountInfoRequest {
@@ -17,4 +20,9 @@ message GetAccountInfoResponse {
   string user_id = 1;
   string username = 2;
   string email = 3;
+}
+
+message UpdateUsernameRequest {
+  string user_id = 1;
+  string new_username = 2;
 }

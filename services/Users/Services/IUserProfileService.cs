@@ -14,4 +14,10 @@ public interface IUserProfileService
     Task<UserProfileDTO?> GetByIdAsync(
         string userId,
         CancellationToken cancellationToken);
+    
+    Task<UserProfileDTO?> UpdateAsync(
+        string userId,
+        string? firstName,
+        string? lastName,
+        CancellationToken cancellationToken);
 }

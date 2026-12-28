@@ -112,4 +112,77 @@ public class UserProfileService : IUserProfileService
             profile.DisplayName,
             profile.AvatarUrl);
     }
+    
+    public async Task<UserProfileDTO?> UpdateAsync(
+        string userId,
+        string? firstName,
+        string? lastName,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ProfileValidationException(
+                "User ID is required.");
+        }
+
+        if (firstName == null && lastName == null)
+        {
+            throw new ProfileValidationException(
+                "At least one field must be provided.");
+        }
+
+        if (firstName != null &&
+            (string.IsNullOrWhiteSpace(firstName) ||
+             firstName.Length > 100))
+        {
+            throw new ProfileValidationException(
+                "Invalid first name.");
+        }
+
+        if (lastName != null &&
+            (string.IsNullOrWhiteSpace(lastName) ||
+             lastName.Length > 100))
+        {
+            throw new ProfileValidationException(
+                "Invalid last name.");
+        }
+
+        var profile = await _context.UserProfiles.FindAsync(
+            new object[] { userId },
+            cancellationToken);
+
+        if (profile == null)
+        {
+            return null;
+        }
+
+        var account = await _identityGrpcService
+            .GetAccountInfoAsync(userId, cancellationToken);
+
+        if (account == null)
+        {
+            return null;
+        }
+
+        if (firstName != null)
+        {
+            profile.FirstName = firstName.Trim();
+        }
+
+        if (lastName != null)
+        {
+            profile.LastName = lastName.Trim();
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new UserProfileDTO(
+            profile.Id,
+            profile.FirstName,
+            profile.LastName,
+            account.Username,
+            account.Email,
+            profile.DisplayName,
+            profile.AvatarUrl);
+    }
 }

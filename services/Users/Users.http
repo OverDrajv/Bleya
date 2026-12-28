@@ -15,3 +15,12 @@ GRPC localhost:5081/users.UsersGrpc/GetUserProfile
 {
   "userId": "e246f5fa-af99-4013-9e95-8951c3b49714"
 }
+
+### Update user profile
+
+GRPC localhost:5081/users.UsersGrpc/UpdateUserProfile
+
+{
+  "userId": "e246f5fa-af99-4013-9e95-8951c3b49714",
+  "lastName": "Drobac"
+}
