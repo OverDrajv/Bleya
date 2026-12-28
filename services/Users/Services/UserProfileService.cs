@@ -2,16 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Users.Data;
 using Users.Entities;
+using Users.DTOs;
+using Users.GrpcServices;
 
 namespace Users.Services;
 
 public class UserProfileService : IUserProfileService
 {
     private readonly AppDbContext _context;
+    private readonly IIdentityGrpcService _identityGrpcService;
 
-    public UserProfileService(AppDbContext context)
+    public UserProfileService(AppDbContext context, IIdentityGrpcService identityGrpcService)
     {
         _context = context;
+        _identityGrpcService = identityGrpcService;
     }
 
     public async Task<string> CreateAsync(
@@ -68,5 +72,44 @@ public class UserProfileService : IUserProfileService
         }
 
         return userProfile.Id;
+    }
+    
+    public async Task<UserProfileDTO?> GetByIdAsync(
+        string userId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ProfileValidationException(
+                "User ID is required.");
+        }
+
+        var profile = await _context.UserProfiles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                u => u.Id == userId,
+                cancellationToken);
+
+        if (profile == null)
+        {
+            return null;
+        }
+
+        var account = await _identityGrpcService
+            .GetAccountInfoAsync(userId, cancellationToken);
+
+        if (account == null)
+        {
+            return null;
+        }
+
+        return new UserProfileDTO(
+            profile.Id,
+            profile.FirstName,
+            profile.LastName,
+            account.Username,
+            account.Email,
+            profile.DisplayName,
+            profile.AvatarUrl);
     }
 }

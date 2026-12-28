@@ -65,8 +65,8 @@ public class IdentityService : IIdentityService
         catch (RpcException ex)
         {
             Console.WriteLine($"gRPC error:  {ex.StatusCode}");
-            if (ex.StatusCode == Grpc.Core.StatusCode.Unavailable ||
-                ex.StatusCode == Grpc.Core.StatusCode.DeadlineExceeded)
+            if (ex.StatusCode == StatusCode.Unavailable ||
+                ex.StatusCode == StatusCode.DeadlineExceeded)
             {
                 //return StatusCode(503, "Users service unavailable.");
                 return new RegisterResult(RegisterStatus.Unavailable, Errors: new[] { "user_service_unavailable"});

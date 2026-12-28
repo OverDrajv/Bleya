@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option csharp_namespace = "Bleya.Contracts.Identity";
+
+package identity;
+
+service IdentityGrpc {
+  rpc GetAccountInfo (GetAccountInfoRequest)
+      returns (GetAccountInfoResponse);
+}
+
+message GetAccountInfoRequest {
+  string user_id = 1;
+}
+
+message GetAccountInfoResponse {
+  string user_id = 1;
+  string username = 2;
+  string email = 3;
+}

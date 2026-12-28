@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <PackageReference Include="Google.Protobuf" Version="3.37.1" />
+      <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
       <PackageReference Include="Grpc.Net.ClientFactory" Version="2.85.0" />
       <PackageReference Include="Grpc.Tools" Version="2.86.0">
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -28,5 +29,8 @@
     <ItemGroup>
         <Protobuf Include="../../contracts/users.proto"
                   GrpcServices="Client" />
+
+        <Protobuf Include="../../contracts/identity.proto"
+                  GrpcServices="Server" />
     </ItemGroup>
 </Project>

@@ -10,6 +10,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
 
 builder.Services.ConfigurePersistence(builder.Configuration);
+builder.Services.ConfigureGrpcServices(builder.Configuration);
 
 var app = builder.Build();
 

@@ -1,3 +1,5 @@
+using Users.DTOs;
+
 namespace Users.Services;
 
 public interface IUserProfileService
@@ -7,5 +9,9 @@ public interface IUserProfileService
         string displayName,
         string firstName,
         string lastName,
+        CancellationToken cancellationToken);
+    
+    Task<UserProfileDTO?> GetByIdAsync(
+        string userId,
         CancellationToken cancellationToken);
 }
