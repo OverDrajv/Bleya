@@ -1,0 +1,11 @@
+@Venues_HostAddress = http://localhost:5075
+
+GET {{Venues_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{Venues_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -6,4 +6,5 @@
     <File Path="compose.yaml" />
   </Folder>
   <Project Path="services/Identity/Identity.csproj" />
+  <Project Path="services/Venues/Venues.csproj" />
 </Solution>
