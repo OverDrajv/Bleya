@@ -11,6 +11,8 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+    
+    public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,6 +40,23 @@ public class AppDbContext : DbContext
 
             entity.Property(u => u.CreatedAt)
                 .IsRequired();
+        });
+        
+        modelBuilder.Entity<UserPreferences>(entity =>
+        {
+            entity.HasKey(p => p.UserId);
+
+            entity.Property(p => p.UserId)
+                .ValueGeneratedNever();
+
+            entity.Property(p => p.TransportationMethod)
+                .HasConversion<string>()
+                .HasMaxLength(30);
+
+            entity.HasOne(p => p.UserProfile)
+                .WithOne(u => u.Preferences)
+                .HasForeignKey<UserPreferences>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

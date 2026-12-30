@@ -13,4 +13,6 @@ public class UserProfile
     public string? AvatarUrl { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    
+    public UserPreferences? Preferences { get; set; }
 }

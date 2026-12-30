@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226145531_AddProfileNames";
+    public override string LastMigrationId => "20261230124038_AddUserPreferences";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Users.Entities.UserPreferences", b =>
+            {
+                b.Property<string>("UserId")
+                    .HasColumnType("text");
+
+                b.Property<int?>("MaxBudgetRsd")
+                    .HasColumnType("integer");
+
+                b.Property<string>("StartingAddress")
+                    .HasColumnType("text");
+
+                b.Property<double?>("StartingLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("StartingLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("TransportationMethod")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.HasKey("UserId");
+
+                b.ToTable("UserPreferences");
+            });
 
         modelBuilder.Entity("Users.Entities.UserProfile", b =>
             {
@@ -55,6 +81,22 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("UserProfiles");
+            });
+
+        modelBuilder.Entity("Users.Entities.UserPreferences", b =>
+            {
+                b.HasOne("Users.Entities.UserProfile", "UserProfile")
+                    .WithOne("Preferences")
+                    .HasForeignKey("Users.Entities.UserPreferences", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("UserProfile");
+            });
+
+        modelBuilder.Entity("Users.Entities.UserProfile", b =>
+            {
+                b.Navigation("Preferences");
             });
 #pragma warning restore 612, 618
     }

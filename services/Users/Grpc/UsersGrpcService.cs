@@ -9,10 +9,13 @@ namespace Users.Grpc;
 public class UsersGrpcService : UsersGrpc.UsersGrpcBase
 {
     private readonly IUserProfileService _service;
+    private readonly IUserPreferencesService _preferencesService;
 
-    public UsersGrpcService(IUserProfileService service)
+    public UsersGrpcService(IUserProfileService service, 
+        IUserPreferencesService preferencesService)
     {
         _service = service;
+        _preferencesService = preferencesService;
     }
 
     public override async Task<CreateUserProfileResponse> CreateUserProfile(
@@ -135,6 +138,125 @@ public class UsersGrpcService : UsersGrpc.UsersGrpcBase
                 new Status(
                     StatusCode.Unavailable,
                     ex.Message));
+        }
+    }
+    
+    private static UserPreferencesResponse ToPreferencesResponse(
+        string userId,
+        UserPreferencesDTO? preferences)
+    {
+        var response = new UserPreferencesResponse
+        {
+            UserId = userId
+        };
+
+        if (preferences == null)
+            return response;
+
+        var data = new UserPreferencesData();
+
+        if (preferences.StartingAddress != null)
+            data.StartingAddress = preferences.StartingAddress;
+
+        if (preferences.StartingLatitude.HasValue)
+            data.StartingLatitude = preferences.StartingLatitude.Value;
+
+        if (preferences.StartingLongitude.HasValue)
+            data.StartingLongitude = preferences.StartingLongitude.Value;
+
+        if (preferences.MaxBudgetRsd.HasValue)
+            data.MaxBudgetRsd = preferences.MaxBudgetRsd.Value;
+
+        if (preferences.TransportationMethod.HasValue)
+            data.TransportationMethod =
+                (TransportationMode)(int)preferences.TransportationMethod.Value;
+
+        response.Preferences = data;
+
+        return response;
+    }
+    
+    public override async Task<UserPreferencesResponse> GetUserPreferences(
+        GetUserPreferencesRequest request,
+        ServerCallContext context)
+    {
+        try
+        {
+            var preferences = await _preferencesService.GetAsync(
+                request.UserId,
+                context.CancellationToken);
+
+            return ToPreferencesResponse(
+                request.UserId, preferences);
+        }
+        catch (ProfileValidationException ex)
+        {
+            throw new RpcException(
+                new Status(StatusCode.InvalidArgument, ex.Message));
+        }
+        catch (UserProfileNotFoundException ex)
+        {
+            throw new RpcException(
+                new Status(StatusCode.NotFound, ex.Message));
+        }
+    }
+    
+    public override async Task<UserPreferencesResponse> UpdateUserPreferences(
+        UpdateUserPreferencesRequest request,
+        ServerCallContext context)
+    {
+        if (request.Preferences == null)
+        {
+            throw new RpcException(
+                new Status(
+                    StatusCode.InvalidArgument,
+                    "Preferences must be provided."));
+        }
+
+        var data = request.Preferences;
+
+        var dto = new UserPreferencesDTO(
+            data.HasStartingAddress
+                ? data.StartingAddress : null,
+
+            data.HasStartingLatitude
+                ? data.StartingLatitude : null,
+
+            data.HasStartingLongitude
+                ? data.StartingLongitude : null,
+
+            data.HasMaxBudgetRsd
+                ? data.MaxBudgetRsd : null,
+
+            data.HasTransportationMethod
+                ? (Users.Enums.TransportationMethod)(int)data.TransportationMethod
+                : null
+        );
+
+        try
+        {
+            var preferences = await _preferencesService.UpdateAsync(
+                request.UserId,
+                dto,
+                context.CancellationToken);
+
+            return ToPreferencesResponse(
+                request.UserId, preferences);
+        }
+        catch (ProfileValidationException ex)
+        {
+            throw new RpcException(
+                new Status(StatusCode.InvalidArgument, ex.Message));
+        }
+        catch (UserProfileNotFoundException ex)
+        {
+            throw new RpcException(
+                new Status(StatusCode.NotFound, ex.Message));
+        }
+        catch (PreferencesConflictException ex)
+        {
+            throw new RpcException(
+                new Status(StatusCode.Aborted, ex.Message));
         }
     }
 }

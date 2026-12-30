@@ -17,6 +17,7 @@ public static class UsersExtensions
                 configuration.GetConnectionString("UsersDb")));
         
         services.AddScoped<IUserProfileService, UserProfileService>();
+        services.AddScoped<IUserPreferencesService, UserPreferencesService>();
         
         return services;
     }
