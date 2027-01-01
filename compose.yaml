@@ -16,6 +16,28 @@
       interval: 5s
       timeout: 5s
       retries: 5
+  venues:
+    build:
+      context: .
+      dockerfile: services/Venues/Dockerfile
+    container_name: bleya-venues
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__VenuesDatabase: "Host=postgres;Port=5432;Database=bleya_venues;Username=bleya;Password=bleya_dev"
+    volumes:
+      - ./services/Venues/Import/venues.json:/app/Import/venues.json:ro,Z
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8080/health || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 volumes:
   bleya_pgdata:
-    
+  

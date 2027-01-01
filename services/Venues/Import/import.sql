@@ -4,8 +4,7 @@ BEGIN;
 
 CREATE TEMP TABLE json_lines (n bigserial, line text) ON COMMIT DROP;
 -- Učitava fajl red po red 
-\copy json_lines (line) FROM '/tmp/venues.json' WITH (FORMAT csv, QUOTE E'\x01', DELIMITER E'\x02')
-
+\copy json_lines (line) FROM '/app/Import/venues.json' WITH (FORMAT csv, QUOTE E'\x01', DELIMITER E'\x02')
 CREATE TEMP TABLE src ON COMMIT DROP AS
 SELECT e.value AS d
 FROM jsonb_each((SELECT string_agg(line, E'\n' ORDER BY n) FROM json_lines)::jsonb) AS e;

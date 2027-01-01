@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Venues.Entities;
 using Venues.Enums;
 
@@ -14,7 +15,7 @@ public class VenuesDbContext : DbContext
     public DbSet<Venue> Venues => Set<Venue>();
     public DbSet<VenueType> VenueTypes => Set<VenueType>();
     public DbSet<OpeningPeriod> OpeningPeriods => Set<OpeningPeriod>();
-    
+    public DbSet<ImportState> ImportStates => Set<ImportState>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +24,7 @@ public class VenuesDbContext : DbContext
         ConfigureVenue(modelBuilder);
         ConfigureVenueType(modelBuilder);
         ConfigureOpeningPeriod(modelBuilder);
+        ConfigureImportState(modelBuilder.Entity<ImportState>());
     }
     
     private static void ConfigureVenueType(ModelBuilder modelBuilder)
@@ -254,6 +256,27 @@ public class VenuesDbContext : DbContext
     entity.HasIndex(v => v.PrimaryTypeId)
         .HasDatabaseName("venues_primary_type_id_idx");
     
-}
+    }
+    private static void ConfigureImportState(
+        EntityTypeBuilder<ImportState> builder)
+    {
+        builder.ToTable("import_state");
+
+        builder.HasKey(x => x.Key);
+
+        builder.Property(x => x.Key)
+            .HasColumnName("key")
+            .HasMaxLength(50);
+
+        builder.Property(x => x.FileHash)
+            .HasColumnName("file_hash")
+            .HasMaxLength(64)
+            .IsRequired();
+
+        builder.Property(x => x.ImportedAt)
+            .HasColumnName("imported_at")
+            .HasColumnType("timestamp with time zone")
+            .IsRequired();
+    }
 }
 

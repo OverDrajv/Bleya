@@ -18,7 +18,7 @@ partial class VenuesDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229112638_InitialCreate";
+    public override string LastMigrationId => "20270101185834_AddImportState";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -31,6 +31,28 @@ partial class VenuesDbContextModelSnapshot : ModelSnapshot
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "price_level", new[] { "expensive", "free", "inexpensive", "moderate", "very_expensive" });
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Venues.Entities.ImportState", b =>
+            {
+                b.Property<string>("Key")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("key");
+
+                b.Property<string>("FileHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("file_hash");
+
+                b.Property<DateTimeOffset>("ImportedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("imported_at");
+
+                b.HasKey("Key");
+
+                b.ToTable("import_state");
+            });
 
         modelBuilder.Entity("Venues.Entities.OpeningPeriod", b =>
             {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Venues.Data;
 using Venues.Enums;
+using Venues.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +23,24 @@ builder.Services.AddDbContext<VenuesDbContext>(options =>
         }
     )
 );
+
+builder.Services.AddScoped<VenuesImportService>();
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<VenuesDbContext>();
+
+    await context.Database.MigrateAsync();
+
+    var importService = scope.ServiceProvider
+        .GetRequiredService<VenuesImportService>();
+
+    await importService.RunAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -33,5 +51,5 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.MapHealthChecks("/health");
 app.Run();
