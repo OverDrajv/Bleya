@@ -1,6 +1,7 @@
 using Identity.Services;
 using Identity.Data;
 using Microsoft.EntityFrameworkCore;
+using Identity.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddIdentityServices(builder.Configuration);
 builder.Services.ConfigureGrpcServices(builder.Configuration);
+builder.Services.AddGrpc();
 
 var app = builder.Build();
 
@@ -25,6 +27,7 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await context.Database.MigrateAsync();
+    app.MapGrpcService<IdentityGrpcService>();
 }
 
 // Configure the HTTP request pipeline.
@@ -33,9 +36,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
@@ -47,7 +50,7 @@ app.MapStaticAssets();
     //pattern: "{controller=Home}/{action=Index}/{id?}")
     //.WithStaticAssets();
 
-app.UseHttpsRedirection();
+
 app.MapControllers();
 
 app.Run();

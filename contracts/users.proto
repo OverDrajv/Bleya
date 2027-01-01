@@ -7,13 +7,74 @@ package users;
 service UsersGrpc {
   rpc CreateUserProfile (CreateUserProfileRequest)
       returns (CreateUserProfileResponse);
+  rpc GetUserProfile (GetUserProfileRequest)
+      returns (UserProfileResponse);
+  rpc UpdateUserProfile (UpdateUserProfileRequest)
+      returns (UserProfileResponse);
+  rpc GetUserPreferences (GetUserPreferencesRequest)
+      returns (UserPreferencesResponse);
+  rpc UpdateUserPreferences (UpdateUserPreferencesRequest)
+      returns (UserPreferencesResponse);
 }
 
 message CreateUserProfileRequest {
   string user_id = 1;
   string display_name = 2;
+  string first_name = 3;
+  string last_name = 4;
 }
 
 message CreateUserProfileResponse {
   string user_id = 1;
+}
+
+message GetUserProfileRequest {
+  string user_id = 1;
+}
+
+message UserProfileResponse {
+  string user_id = 1;
+  optional string first_name = 2;
+  optional string last_name = 3;
+  string username = 4;
+  string email = 5;
+  string display_name = 6;
+  optional string avatar_url = 7;
+}
+
+message UpdateUserProfileRequest {
+  string user_id = 1;
+  optional string first_name = 2;
+  optional string last_name = 3;
+}
+
+enum TransportationMode {
+  TRANSPORTATION_MODE_UNSPECIFIED = 0;
+  TRANSPORTATION_MODE_WALKING = 1;
+  TRANSPORTATION_MODE_PUBLIC_TRANSPORT = 2;
+  TRANSPORTATION_MODE_CAR = 3;
+  TRANSPORTATION_MODE_TAXI = 4;
+  TRANSPORTATION_MODE_BICYCLE = 5;
+}
+
+message UserPreferencesData {
+  optional string starting_address = 1;
+  optional double starting_latitude = 2;
+  optional double starting_longitude = 3;
+  optional int32 max_budget_rsd = 4;
+  optional TransportationMode transportation_method = 5;
+}
+
+message GetUserPreferencesRequest {
+  string user_id = 1;
+}
+
+message UpdateUserPreferencesRequest {
+  string user_id = 1;
+  UserPreferencesData preferences = 2;
+}
+
+message UserPreferencesResponse {
+  string user_id = 1;
+  UserPreferencesData preferences = 2;
 }

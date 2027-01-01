@@ -5,8 +5,11 @@ namespace Identity.DTOs;
 public class RegisterDTO
 {
     [Required(ErrorMessage = "FirstName is required")]
+    
+    [StringLength(100)]
     public string FirstName { get; set; }
     [Required(ErrorMessage = "LastName is required")]
+    [StringLength(100)]
     public string LastName { get; set; }
     [Required(ErrorMessage = "Username is required")]
     [StringLength(100, ErrorMessage = "Username cannot exceed 100 characters.")]

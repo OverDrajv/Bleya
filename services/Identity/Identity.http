@@ -1,0 +1,8 @@
+### Update username
+
+GRPC localhost:5046/identity.IdentityGrpc/UpdateUsername
+
+{
+  "userId": "e246f5fa-af99-4013-9e95-8951c3b49714",
+  "newUsername": "over_drajv"
+}

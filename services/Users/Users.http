@@ -9,3 +9,50 @@ GET {{Users_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+GRPC localhost:5081/users.UsersGrpc/GetUserProfile
+
+{
+  "userId": "e246f5fa-af99-4013-9e95-8951c3b49714"
+}
+
+### Update user profile
+
+GRPC localhost:5081/users.UsersGrpc/UpdateUserProfile
+
+{
+  "userId": "e246f5fa-af99-4013-9e95-8951c3b49714",
+  "firstName": "Ogisa"
+}
+
+### Get user preferences
+
+GRPC localhost:5081/users.UsersGrpc/GetUserPreferences
+
+{
+  "userId": "e246f5fa-af99-4013-9e95-8951c3b49714"
+}
+
+### Update user preferences
+
+GRPC localhost:5081/users.UsersGrpc/UpdateUserPreferences
+
+{
+  "userId": "e246f5fa-af99-4013-9e95-8951c3b49714",
+  "preferences": {
+    "startingAddress": "Trg Republike, Beograd",
+    "startingLatitude": 44.8163,
+    "startingLongitude": 20.4602,
+    "maxBudgetRsd": 2000,
+    "transportationMethod": "TRANSPORTATION_MODE_PUBLIC_TRANSPORT"
+  }
+}
+
+### Clear user preferences
+
+GRPC localhost:5081/users.UsersGrpc/UpdateUserPreferences
+
+{
+  "userId": "REPLACE_WITH_USER_ID",
+  "preferences": {}
+}

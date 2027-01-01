@@ -23,6 +23,8 @@ public static class IdentityExtensions
 
         services.AddScoped<IIdentityService, IdentityService>();
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddScoped<IAccountService, AccountService>();
+        
         return services;
     }
     
